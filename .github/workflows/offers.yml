@@ -1,0 +1,21 @@
+name: Update offers.json
+on:
+  schedule: [{cron: "0 */6 * * *"}]   # every 6 hours (UTC)
+  workflow_dispatch: {}               # "Run workflow" button
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/generate_offers.py
+        env:
+          FLIPKART_AFFILIATE_ID: ${{ secrets.FLIPKART_AFFILIATE_ID }}
+          FLIPKART_AFFILIATE_TOKEN: ${{ secrets.FLIPKART_AFFILIATE_TOKEN }}
+          FLIPKART_CATEGORIES: mobiles,televisions,laptops,shoes
+      - name: Commit if changed
+        run: |
+          git config user.name "cardex-bot"; git config user.email "bot@users.noreply.github.com"
+          git add offers.json
+          git diff --cached --quiet || (git commit -m "Update offers" && git push)
